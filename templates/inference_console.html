@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Inference Console | Mail Authenticator{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <div class="dashboard-panel">
+        <p class="eyebrow">Prediction Playground</p>
+        <h1>Inference Console</h1>
+        {% if selected_analysis %}
+            <div class="message success">Loaded email content from a saved dashboard analysis.</div>
+        {% endif %}
+
+        <form method="post" class="analysis-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ form.dataset_text.id_for_label }}">{{ form.dataset_text.label }}</label>
+                {{ form.dataset_text }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.sender_email.id_for_label }}">{{ form.sender_email.label }}</label>
+                {{ form.sender_email }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
+                {{ form.subject }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+                {{ form.body }}
+            </div>
+            {% for error in form.non_field_errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+            <div class="page-actions">
+                <button class="button primary" type="submit">Run Inference</button>
+                <a class="button secondary" href="{% url 'accounts:inference-history' %}">View History</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="results-column">
+        <div class="info-card">
+            <h2>Inference Steps</h2>
+            <div class="action-list">
+                {% for step in inference_steps %}
+                    <div class="action-item">{{ step }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if inference_result %}
+            <div class="info-card">
+                <h2>Predicted Label</h2>
+                <p class="record-meta">Prediction: {{ inference_result.get_prediction_display|default:inference_result.prediction|title }}</p>
+                <p class="record-meta">Confidence: {{ inference_result.confidence }}</p>
+                <p class="record-description">{{ inference_result.explanation }}</p>
+            </div>
+
+            <div class="info-card">
+                <h2>Class Probabilities</h2>
+                <div class="signal-list">
+                    {% for row in inference_result.probability_rows %}
+                        <div class="signal-item">
+                            <div class="history-topline history-topline-wrap">
+                                <strong>{{ row.label }}</strong>
+                                <span>{{ row.probability }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2>Evidence Tokens</h2>
+                <div class="signal-list">
+                    {% for row in inference_result.evidence_rows %}
+                        <div class="signal-item">
+                            <div class="history-topline history-topline-wrap">
+                                <strong>{{ row.token }}</strong>
+                                <span>{{ row.lift }}</span>
+                            </div>
+                            <p class="history-meta">Support: {{ row.support }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if rule_result %}
+            <div class="info-card">
+                <h2>Rule Engine Comparison</h2>
+                <p class="record-meta">Prediction: {{ rule_result.prediction|title }}</p>
+                <p class="record-meta">Risk Score: {{ rule_result.risk_score }}</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

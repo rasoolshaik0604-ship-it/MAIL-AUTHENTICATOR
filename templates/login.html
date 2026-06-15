@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Mail Authenticator{% endblock %}
+
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-card">
+        <p class="eyebrow">User Login</p>
+        <h1>Sign in to continue</h1>
+        <p class="subtext">Use the email and password of a Django user account.</p>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-error">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                {{ form.email }}
+                {% for error in form.email.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                {{ form.password }}
+                {% for error in form.password.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <button class="button primary full-width" type="submit">Login</button>
+        </form>
+
+        <p class="auth-switch">
+            New here?
+            <a href="{% url 'accounts:signup' %}">Create an account</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

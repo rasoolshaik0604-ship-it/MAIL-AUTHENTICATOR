@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Model Studio | Mail Authenticator{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <div class="dashboard-panel">
+        <p class="eyebrow">Training Playground</p>
+        <h1>Model Studio</h1>
+        <form method="post" class="analysis-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ form.dataset_text.id_for_label }}">{{ form.dataset_text.label }}</label>
+                {{ form.dataset_text }}
+            </div>
+            {% for error in form.non_field_errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+            <div class="page-actions">
+                <button class="button primary" type="submit">Train Demo Model</button>
+                <a class="button secondary" href="{% url 'accounts:inference-console' %}">Open Inference Console</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="results-column">
+        <div class="info-card">
+            <h2>Training Steps</h2>
+            <div class="action-list">
+                {% for step in model_studio_steps %}
+                    <div class="action-item">{{ step }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if training_result %}
+            <div class="info-card">
+                <h2>Training Metrics</h2>
+                <p class="record-meta">Samples: {{ training_result.sample_count }}</p>
+                <p class="record-meta">Vocabulary Size: {{ training_result.vocabulary_size }}</p>
+                <p class="record-meta">Accuracy: {{ training_result.training_accuracy }}</p>
+            </div>
+
+            <div class="info-card">
+                <h2>Top Learned Indicators</h2>
+                <div class="signal-list">
+                    {% for row in training_result.top_indicators %}
+                        <div class="signal-item">
+                            <div class="history-topline history-topline-wrap">
+                                <strong>{{ row.token }}</strong>
+                                <span>{{ row.score }}</span>
+                            </div>
+                            <p class="history-meta">Hits: {{ row.hits }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2>Prediction Preview</h2>
+                <div class="signal-list">
+                    {% for row in training_result.preview_rows %}
+                        <div class="signal-item">
+                            <div class="history-topline history-topline-wrap">
+                                <strong>{{ row.subject }}</strong>
+                                <span>{{ row.predicted }}</span>
+                            </div>
+                            <p class="history-meta">Expected: {{ row.label }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

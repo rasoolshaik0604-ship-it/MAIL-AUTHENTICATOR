@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Mail Authenticator{% endblock %}</title>
+    <script>
+        (function () {
+            var storageKey = "mail-authenticator-theme";
+            var root = document.documentElement;
+
+            function readStoredTheme() {
+                try {
+                    return window.localStorage.getItem(storageKey);
+                } catch (error) {
+                    return null;
+                }
+            }
+
+            function getSystemTheme() {
+                return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light";
+            }
+
+            var storedTheme = readStoredTheme();
+            var initialTheme = storedTheme === "light" || storedTheme === "dark"
+                ? storedTheme
+                : getSystemTheme();
+
+            root.dataset.theme = initialTheme;
+            root.style.colorScheme = initialTheme;
+
+            window.__mailAuthenticatorTheme = {
+                storageKey: storageKey,
+                readStoredTheme: readStoredTheme,
+                getSystemTheme: getSystemTheme
+            };
+        })();
+    </script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=theme-20260402">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-shell">
+            <a class="brand" href="{% url 'accounts:index' %}">Mail Authenticator</a>
+            <nav class="nav-links">
+                <a class="nav-link{% if request.resolver_match.url_name == 'index' %} active{% endif %}" href="{% url 'accounts:index' %}">Home</a>
+                {% if request.user.is_authenticated %}
+                    <a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'accounts:dashboard' %}">Dashboard</a>
+                    <a class="nav-link{% if request.resolver_match.url_name == 'ml-lab' %} active{% endif %}" href="{% url 'accounts:ml-lab' %}">ML Lab</a>
+                    <a class="nav-link{% if request.resolver_match.url_name == 'model-studio' %} active{% endif %}" href="{% url 'accounts:model-studio' %}">Model Studio</a>
+                    <a class="nav-link{% if request.resolver_match.url_name == 'inference-console' %} active{% endif %}" href="{% url 'accounts:inference-console' %}">Inference</a>
+                    <a class="nav-link{% if request.resolver_match.url_name == 'my-activity' %} active{% endif %}" href="{% url 'accounts:my-activity' %}">Reports</a>
+                    {% if request.user.is_superuser %}
+                        <a class="nav-link nav-link-admin" href="/admin/">Admin</a>
+                    {% endif %}
+                    <a class="nav-link nav-link-quiet" href="{% url 'accounts:logout' %}">Logout</a>
+                {% else %}
+                    <a class="nav-link{% if request.resolver_match.url_name == 'login' %} active{% endif %}" href="{% url 'accounts:login' %}">Login</a>
+                    <a class="nav-link nav-link-cta{% if request.resolver_match.url_name == 'signup' %} active{% endif %}" href="{% url 'accounts:signup' %}">Sign Up</a>
+                {% endif %}
+                <button class="nav-link theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false">
+                    <span class="theme-toggle-text">Theme</span>
+                    <span class="theme-toggle-value" data-theme-label>Light</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container page-shell">
+        {% if messages %}
+            <div class="message-stack">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var toggle = document.querySelector("[data-theme-toggle]");
+            var label = document.querySelector("[data-theme-label]");
+            var themeHelpers = window.__mailAuthenticatorTheme || {};
+            var storageKey = themeHelpers.storageKey || "mail-authenticator-theme";
+
+            function readStoredTheme() {
+                if (typeof themeHelpers.readStoredTheme === "function") {
+                    return themeHelpers.readStoredTheme();
+                }
+
+                try {
+                    return window.localStorage.getItem(storageKey);
+                } catch (error) {
+                    return null;
+                }
+            }
+
+            function getSystemTheme() {
+                if (typeof themeHelpers.getSystemTheme === "function") {
+                    return themeHelpers.getSystemTheme();
+                }
+
+                return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light";
+            }
+
+            function persistTheme(theme) {
+                try {
+                    window.localStorage.setItem(storageKey, theme);
+                } catch (error) {
+                    return;
+                }
+            }
+
+            function applyTheme(theme) {
+                root.dataset.theme = theme;
+                root.style.colorScheme = theme;
+
+                if (toggle) {
+                    var nextTheme = theme === "dark" ? "light" : "dark";
+                    toggle.dataset.themeCurrent = theme;
+                    toggle.setAttribute("aria-pressed", String(theme === "dark"));
+                    toggle.setAttribute("aria-label", "Switch to " + nextTheme + " theme");
+                    toggle.title = "Switch to " + nextTheme + " theme";
+                }
+
+                if (label) {
+                    label.textContent = theme.charAt(0).toUpperCase() + theme.slice(1);
+                }
+            }
+
+            applyTheme(root.dataset.theme || getSystemTheme());
+
+            if (toggle) {
+                toggle.addEventListener("click", function () {
+                    var nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+                    applyTheme(nextTheme);
+                    persistTheme(nextTheme);
+                });
+            }
+
+            if (window.matchMedia) {
+                var mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+                var handleChange = function (event) {
+                    var storedTheme = readStoredTheme();
+
+                    if (storedTheme === "light" || storedTheme === "dark") {
+                        return;
+                    }
+
+                    applyTheme(event.matches ? "dark" : "light");
+                };
+
+                if (typeof mediaQuery.addEventListener === "function") {
+                    mediaQuery.addEventListener("change", handleChange);
+                } else if (typeof mediaQuery.addListener === "function") {
+                    mediaQuery.addListener(handleChange);
+                }
+            }
+        })();
+    </script>
+</body>
+</html>

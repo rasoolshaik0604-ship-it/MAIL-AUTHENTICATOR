@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Report | Mail Authenticator{% endblock %}
+
+{% block content %}
+<section class="report-grid">
+    <div class="dashboard-panel">
+        <p class="eyebrow">Detailed Report</p>
+        <h1>{{ analysis.get_prediction_display }} Email Report</h1>
+        <p class="hero-text">
+            This page is the next step after the dashboard. It shows exactly what the backend
+            detected, how risky the message is, and what action the user should take next.
+        </p>
+
+        <div class="report-summary">
+            <div class="summary-block">
+                <span class="summary-label">Classification</span>
+                <strong>{{ prediction_label }}</strong>
+            </div>
+            <div class="summary-block">
+                <span class="summary-label">Sender</span>
+                <strong>{{ analysis.sender_email }}</strong>
+            </div>
+            <div class="summary-block">
+                <span class="summary-label">Risk Score</span>
+                <strong>{{ analysis.risk_score }}/100</strong>
+            </div>
+            <div class="summary-block">
+                <span class="summary-label">Confidence</span>
+                <strong>{{ analysis.confidence }}</strong>
+            </div>
+            <div class="summary-block">
+                <span class="summary-label">Risk Band</span>
+                <strong>{{ risk_band }}</strong>
+            </div>
+            <div class="summary-block">
+                <span class="summary-label">Sender Domain</span>
+                <strong>{{ sender_domain }}</strong>
+            </div>
+        </div>
+
+        <div class="page-actions">
+            <span class="result-pill result-{{ analysis.prediction }}">{{ analysis.get_prediction_display }}</span>
+            <a class="button secondary" href="{% url 'accounts:dashboard' %}">Back To Dashboard</a>
+            <a class="button secondary" href="{% url 'accounts:ml-lab' %}?analysis={{ analysis.id }}">Open ML Lab</a>
+        </div>
+    </div>
+
+    <div class="results-column">
+        <div class="info-card">
+            <h2>Signals Found</h2>
+            <div class="signal-list">
+                {% for signal in signals %}
+                    <div class="signal-item">{{ signal }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h2>Explainable Result</h2>
+            <div class="signal-list">
+                {% for group in reason_groups %}
+                    <div class="signal-item">
+                        <div class="history-topline history-topline-wrap">
+                            <strong>{{ group.category }}</strong>
+                            <span class="result-pill result-{{ group.badge_class }}">{{ group.severity|title }}</span>
+                        </div>
+                        <p class="history-meta">{{ group.summary }}</p>
+                        <p class="history-meta">{{ group.detail }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h2>Recommended Actions</h2>
+            <div class="action-list">
+                {% for action in recommended_actions %}
+                    <div class="action-item">{{ action }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="info-card detail-card">
+        <h2>Original Email Snapshot</h2>
+        <p><strong>Subject:</strong> {{ highlighted_subject_html|safe }}</p>
+        <div class="mail-preview">
+            {{ highlighted_body_html|safe }}
+        </div>
+    </div>
+
+    <div class="info-card detail-card">
+        <h2>Risk Score Breakdown</h2>
+        <div class="bar-stack compact-bars">
+            {% for row in score_breakdown %}
+                <div class="bar-row">
+                    <div class="bar-header">
+                        <strong>{{ row.label }}</strong>
+                        <span>{{ row.score }}</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ row.width }};"></div>
+                    </div>
+                    <p class="bar-caption">{{ row.note }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="info-card detail-card">
+        <h2>Sender & Header Verification</h2>
+        <div class="indicator-list">
+            <div class="indicator-item">
+                <div>
+                    <strong>{{ sender_domain }}</strong>
+                    <p class="history-meta">{{ sender_domain_summary }}</p>
+                </div>
+                <span class="result-pill result-{{ sender_domain_class }}">{{ sender_domain_status }}</span>
+            </div>
+        </div>
+        {% if header_findings %}
+            <div class="signal-list">
+                {% for finding in header_findings %}
+                    <div class="signal-item">
+                        <div class="history-topline history-topline-wrap">
+                            <strong>{{ finding.header }}</strong>
+                            <span class="result-pill result-{{ finding.badge_class }}">{{ finding.verdict }}</span>
+                        </div>
+                        <p class="history-meta">{{ finding.explanation }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="history-meta">No header metadata was supplied for this email.</p>
+        {% endif %}
+    </div>
+
+    <div class="info-card detail-card">
+        <h2>Keyword & Link Findings</h2>
+        {% if keyword_hits %}
+            <div class="indicator-list">
+                {% for hit in keyword_hits %}
+                    <div class="indicator-item">
+                        <div>
+                            <strong>{{ hit.phrase }}</strong>
+                            <p class="history-meta">{{ hit.detail }}</p>
+                        </div>
+                        <span class="result-pill result-{{ hit.severity }}">{{ hit.occurrences }} hit{{ hit.occurrences|pluralize }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if url_findings %}
+            <div class="signal-list">
+                {% for finding in url_findings %}
+                    <div class="signal-item">
+                        <div class="history-topline history-topline-wrap">
+                            <strong>{{ finding.domain }}</strong>
+                            <span class="result-pill result-{{ finding.badge_class }}">{{ finding.verdict }}</span>
+                        </div>
+                        <p class="history-meta">{{ finding.url }}</p>
+                        <p class="history-meta">{{ finding.explanation }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="info-card detail-card">
+        <h2>Backend Flow</h2>
+        <div class="action-list">
+            {% for step in backend_steps %}
+                <div class="action-item">{{ step }}</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

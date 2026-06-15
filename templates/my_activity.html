@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}My Activity | Mail Authenticator{% endblock %}
+
+{% block content %}
+<section class="dashboard-panel">
+    <p class="eyebrow">Saved Records</p>
+    <h1>My Activity / Reports</h1>
+    <div class="page-actions">
+        <a class="button secondary" href="{% url 'accounts:ml-lab-history' %}">ML Lab History</a>
+    </div>
+</section>
+
+<section class="dashboard-insights-grid">
+    <div class="info-card">
+        <h2>Summary</h2>
+        <div class="metric-grid compact-metrics">
+            {% for card in summary_cards %}
+                <div class="metric-card">
+                    <span class="summary-label">{{ card.label }}</span>
+                    <h3 class="record-title">{{ card.value }}</h3>
+                    <p class="record-meta">{{ card.note }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="info-card">
+        <h2>Latest Reports</h2>
+        {% if latest_reports %}
+            <div class="history-list">
+                {% for item in latest_reports %}
+                    <div class="history-item history-record-card">
+                        <div class="history-topline history-topline-wrap">
+                            <strong>{{ item.title }}</strong>
+                            {% if item.badge_text %}
+                                <span class="result-pill {{ item.badge_class }}">{{ item.badge_text }}</span>
+                            {% endif %}
+                        </div>
+                        <p class="record-description">{{ item.description }}</p>
+                        {% if item.link %}
+                            <a class="button secondary" href="{{ item.link }}">{{ item.action_label }}</a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="record-meta">No reports saved yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="info-card">
+        <h2>Recent Activity</h2>
+        {% if activity_items %}
+            <div class="history-list">
+                {% for item in activity_items %}
+                    <div class="history-item history-record-card">
+                        <div class="history-topline history-topline-wrap">
+                            <strong>{{ item.title }}</strong>
+                            {% if item.badge_text %}
+                                <span class="result-pill {{ item.badge_class }}">{{ item.badge_text }}</span>
+                            {% endif %}
+                        </div>
+                        <p class="record-description">{{ item.description }}</p>
+                        {% if item.link %}
+                            <a class="button secondary" href="{{ item.link }}">{{ item.action_label }}</a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="record-meta">No activity saved yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

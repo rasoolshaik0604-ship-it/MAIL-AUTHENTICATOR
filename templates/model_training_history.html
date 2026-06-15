@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Model Studio History | Mail Authenticator{% endblock %}
+
+{% block content %}
+<section class="dashboard-panel">
+    <p class="eyebrow">Saved Training Runs</p>
+    <h1>Model Studio History</h1>
+    <div class="page-actions">
+        <a class="button primary" href="{% url 'accounts:model-studio' %}">Open Model Studio</a>
+    </div>
+</section>
+
+<section class="info-card">
+    {% if runs %}
+        <div class="history-list">
+            {% for run in runs %}
+                <article class="history-item">
+                    <div class="history-topline">
+                        <strong>Training Run</strong>
+                        <span>{{ run.training_accuracy }}</span>
+                    </div>
+                    <p class="history-meta">Samples: {{ run.sample_count }}</p>
+                    <p class="history-meta">Vocabulary: {{ run.vocabulary_size }}</p>
+                    <a class="button secondary" href="{% url 'accounts:model-studio' %}?run={{ run.id }}">Open training run</a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="record-meta">No training runs saved yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Inference History | Mail Authenticator{% endblock %}
+
+{% block content %}
+<section class="dashboard-panel">
+    <p class="eyebrow">Saved Predictions</p>
+    <h1>Inference History</h1>
+    <div class="page-actions">
+        <a class="button primary" href="{% url 'accounts:inference-console' %}">Open Inference Console</a>
+    </div>
+</section>
+
+<section class="info-card">
+    {% if runs %}
+        <div class="history-list">
+            {% for run in runs %}
+                <article class="history-item">
+                    <div class="history-topline">
+                        <strong>{{ run.sender_email }}</strong>
+                        <span class="result-pill result-{{ run.prediction }}">{{ run.get_prediction_display }}</span>
+                    </div>
+                    <p class="history-subject">{{ run.subject }}</p>
+                    <p class="history-meta">{{ run.explanation }}</p>
+                    <a class="button secondary" href="{% url 'accounts:inference-console' %}?run={{ run.id }}">Open inference</a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="record-meta">No inference runs saved yet.</p>
+    {% endif %}
+</section>
+{% endblock %}
